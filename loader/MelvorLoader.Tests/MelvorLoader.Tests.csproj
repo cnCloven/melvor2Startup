@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MelvorLoader\MelvorLoader.csproj" />
+    <ProjectReference Include="..\ExampleMod\ExampleMod.csproj" />
+    <ProjectReference Include="..\MarkerMod\MarkerMod.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\FakeGame\FakeGame.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CopyFixtures" AfterTargets="Build">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)..\MarkerMod\MarkerMod.csproj;$(MSBuildThisFileDirectory)..\FakeGame\FakeGame.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);DesignTimeBuild=false">
+      <Output TaskParameter="TargetOutputs" ItemName="FixtureDll" />
+    </MSBuild>
+    <Copy SourceFiles="@(FixtureDll)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

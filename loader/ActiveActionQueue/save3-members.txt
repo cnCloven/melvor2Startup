@@ -1,0 +1,32 @@
+dll sha256（打开前）271ED922FF06CF5E73AA2F974ECF3672F1FABFF145BEA1D595E128D9DCEFDDE6
+==== 类型 GamesByMalcs.Melvor2.Saves.ISaveSource ====
+  属性 IsActive
+  属性 AreBackupsLoaded
+  属性 StoredSaves
+  属性 BackupSaves
+  属性 DisplayName
+  属性 BadgeStyle
+  属性 Icon
+  方法 System.Collections.ObjectModel.ReadOnlyDictionary<System.Guid, GamesByMalcs.Melvor2.Saves.IStoredSave> get_StoredSaves()
+==== 类型 GamesByMalcs.Melvor2.Saves.ISaveStore ====
+==== 类型 GamesByMalcs.Melvor2.Saves.LocalSaveStore ====
+  字段 <PathProvider>k__BackingField attrs=Private, InitOnly
+  属性 PathProvider
+  方法 System.Void .ctor(GamesByMalcs.Melvor2.Saves.ISavePathProvider)
+==== 类型 GamesByMalcs.Melvor2.Saves.StoredLocalSave ====
+  字段 <Id>k__BackingField attrs=Private
+  字段 <Extension>k__BackingField attrs=Private
+  字段 <Header>k__BackingField attrs=Private
+  属性 Id
+  属性 Extension
+  属性 Header
+  方法 System.Void .ctor(System.Guid, System.String, GamesByMalcs.Melvor2.Saves.SaveHeader)
+==== 类型 GamesByMalcs.Melvor2.Saves.StoredSaves ====
+  字段 <Id>k__BackingField attrs=Private
+  字段 <Saves>k__BackingField attrs=Private
+  属性 Id
+  属性 Saves
+  属性 HasSave
+  方法 System.Void .ctor(System.Guid, System.Collections.Generic.Dictionary<GamesByMalcs.Melvor2.Saves.ISaveSource, GamesByMalcs.Melvor2.Saves.IStoredSave>)
+dll sha256（打开后）271ED922FF06CF5E73AA2F974ECF3672F1FABFF145BEA1D595E128D9DCEFDDE6
+哈希一致 True

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>MelvorFixRepair</AssemblyName>
+    <RootNamespace>MelvorFixRepair</RootNamespace>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\SteamLibraries.cs" Link="SteamLibraries.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\loader\AutoLoadSave\bin\Release\net10.0\AutoLoadSave.dll" LogicalName="AutoLoadSave.dll" />
+    <EmbeddedResource Include="..\loader\AutoLoadSave\bin\Release\net10.0\AutoLoadSave.pdb" LogicalName="AutoLoadSave.pdb" />
+    <EmbeddedResource Include="..\loader\AutoLoadSave\bin\Release\net10.0\AutoLoadSave.deps.json" LogicalName="AutoLoadSave.deps.json" />
+    <EmbeddedResource Include="..\loader\ActiveActionQueue\bin\Release\net10.0\ActiveActionQueue.dll" LogicalName="ActiveActionQueue.dll" />
+    <EmbeddedResource Include="..\loader\ActiveActionQueue\bin\Release\net10.0\ActiveActionQueue.pdb" LogicalName="ActiveActionQueue.pdb" />
+    <EmbeddedResource Include="..\loader\ActiveActionQueue\bin\Release\net10.0\ActiveActionQueue.deps.json" LogicalName="ActiveActionQueue.deps.json" />
+    <EmbeddedResource Include="..\bank-sell\bin\Release\net10.0\BankBulkSell.dll" LogicalName="BankBulkSell.dll" />
+    <EmbeddedResource Include="..\bank-sell\bin\Release\net10.0\BankBulkSell.pdb" LogicalName="BankBulkSell.pdb" />
+    <EmbeddedResource Include="..\bank-sell\bin\Release\net10.0\BankBulkSell.deps.json" LogicalName="BankBulkSell.deps.json" />
+  </ItemGroup>
+</Project>

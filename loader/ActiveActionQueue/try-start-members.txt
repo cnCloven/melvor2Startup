@@ -1,0 +1,6 @@
+dll sha256（打开前）271ED922FF06CF5E73AA2F974ECF3672F1FABFF145BEA1D595E128D9DCEFDDE6
+根类型 GamesByMalcs.Melvor2.Components.Actions.ActionComponent
+类型数量（含子类）10
+候选 GamesByMalcs.Melvor2.Components.Actions.ActionComponent::System.Boolean TryStart()
+dll sha256（打开后）271ED922FF06CF5E73AA2F974ECF3672F1FABFF145BEA1D595E128D9DCEFDDE6
+哈希一致 True
