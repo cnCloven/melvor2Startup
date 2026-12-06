@@ -4,7 +4,7 @@
 
 ## 使用方式
 
-1. 下载 `release/MelvorStartupFix-win-x64.zip`，解压得到 `MelvorStartupFix.exe`，复制到游戏本体目录（`Melvor2.exe` 旁边）
+1. 从 [Releases](https://github.com/cnCloven/melvor2Startup/releases) 下载 `MelvorStartupFix.exe`（或 zip 解压得到），复制到游戏本体目录（`Melvor2.exe` 旁边）
 2. 双击运行，看到「完成：修复已安装」即可
 3. 下次启动游戏，修复自动生效
 
