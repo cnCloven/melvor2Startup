@@ -1,91 +1,68 @@
-# Melvor2Startup — Melvor Idle 2 启动卡死修复
+# MelvorStartupFix — Melvor Idle 2 启动卡死修复
 
-解决 Melvor Idle 2（Steam appid 3218350）载入存档时**资源载入完毕后经常卡死在游戏加载界面**的问题：游戏停在加载态（`mode=None loading=False`）永不进入主菜单。
-
-## 根因结论
-
-对照实验（`tools/live_freeze_test.py`，截图判定主菜单到达率）证明：
-
-- **mods/ 清空的基线**：5 次启动中 3 次到达主菜单、2 次卡死
-- **带 mod 历史数据**：29 次启动中 18 次成功、11 次卡死（≈38%）
-
-两者卡死率几乎相同 → **卡死是游戏侧 / MelvorCloud 启动期状态机问题，不是 mod 导致**。本仓库的修复是「无害修复 + 启动安全约束」：消除 mod 在启动窗口期的主线程重活，避免放大任何启动延迟，并让问题可观测。
+解决 Melvor Idle 2（Steam appid 3218350）载入存档时**资源载入完毕后经常卡死在游戏加载界面**的问题：游戏停在加载态永不进入主菜单。
 
 ## 使用方式
 
-### 最快：运行修复程序
+1. 下载 `release/MelvorStartupFix-win-x64.zip`，解压得到 `MelvorStartupFix.exe`，复制到游戏本体目录（`Melvor2.exe` 旁边）
+2. 双击运行，看到「完成：修复已安装」即可
+3. 下次启动游戏，修复自动生效
 
-直接运行 `release/MelvorFixRepair.exe`（自包含单文件，无需安装 .NET）：
+安装程序会：
 
-```
-1. 双击运行（或命令行执行）
-2. 自动定位 Steam 库中的 Melvor Idle 2
-3. 安装/更新三个修复后的 mod 到 <游戏目录>/mods/
-4. 清理超过 5MB 的 mod 日志（移到 *.log.bak-日期）
-5. 禁用 broken/not-an-assembly.dll（加载器报错来源）
-```
+- 安装修复组件到 `data_MelvorStartupFix_windows_x86_64/`
+- 写入 `override.cfg`（Godot .NET 插件声明）
+- 把旧的 `data_MelvorLoader_windows_x86_64/`、`mods/`、`MelvorLoader.log` 移到 `.bak-时间戳`（可回滚）
 
-退出码：`0` 成功；`1` 没找到游戏；其他错误见输出。
+退出码：`0` 成功；`1` 没找到 Melvor2.exe（请确认放在游戏本体目录）；`2` 安装失败。
 
-### 手动安装
+### 卸载
 
-把以下目录复制到 `<游戏目录>/mods/`：
-
-- `AutoLoadSave/` — 自动载入存档（含日志节流修复）
-- `ActiveActionQueue/` — 动作队列（含启动期遍历降频修复）
-- `BankBulkSell/` — 批量售卖面板（含启动安全）
-
-需要 Melvor Mod Loader 2（本仓库 `loader/MelvorLoader/`）已装入游戏目录 `data_MelvorLoader_windows_x86_64/`，mods 才会被加载。
-
-### 从源码构建
-
-```bash
-# mods
-dotnet build loader/AutoLoadSave/AutoLoadSave.csproj -c Release
-dotnet build loader/ActiveActionQueue/ActiveActionQueue.csproj -c Release
-dotnet build bank-sell/BankBulkSell.csproj -c Release
-
-# 测试
-dotnet test loader/ActiveActionQueue.Tests/ActiveActionQueue.Tests.csproj -c Release
-dotnet test bank-sell/BankBulkSell.Tests/BankBulkSell.Tests.csproj -c Release
-
-# 修复程序（内嵌上述三个 mod 的构建产物）
-dotnet publish MelvorFixRepair/MelvorFixRepair.csproj -c Release -o publish-release/MelvorFixRepair
-```
+删除 `data_MelvorStartupFix_windows_x86_64/`，把 `override.cfg` 内容改回空或删除即可。
 
 ## 原理简介
 
-三个 mod 都在 OnLoad 后约 **8 秒**才挂接 Godot `ProcessFrame`（游戏初始化早期 native 主循环未就绪，立即挂接会崩溃）。修复针对启动窗口期的主线程开销：
+游戏是 Godot .NET 应用，通过 `override.cfg` + `data_<名称>_windows_x86_64/` 加载托管插件。本修复就是一个这样的插件，在游戏初始化时被 Godot 自动加载：
 
-| Mod | 问题 | 修复 |
-|---|---|---|
-| AutoLoadSave | 未就绪时**每帧**同步写日志文件（曾涨到 61MB / 122 万行） | `LogNotReady`：仅状态变化时写一行 |
-| ActiveActionQueue | `_game == null` 时每 **30** 帧全场景树反射遍历 | `ShouldFindGame`：启动期每 **600** 帧一次，存档加载后恢复 |
-| BankBulkSell | ~9.5s AddChild UI（核对结论：不竞争，无需改动） | — |
+```
+游戏启动 → Godot .NET host → override.cfg → data_MelvorStartupFix_windows_x86_64/
+         → MelvorStartupFix.dll（godotsharp_game_main_init 入口）
+         → 转发游戏自身初始化 → 8 秒后挂接 ProcessFrame
+         → 每帧：节流遍历场景树找游戏对象 + 状态变化才写日志
+```
 
-约束沉淀为 spec `spec/mod-startup-safety.md`：
+关键机制：
 
-1. **帧回调延迟挂载** — OnLoad 不得立即挂 ProcessFrame，至少延迟到初始化完成
-2. **启动期主线程工作量受限** — 存档未加载时不得每帧全树反射遍历
-3. **帧回调内日志节流** — 不得每帧同步写日志，文件大小不得随帧数无界增长
-4. **不阻塞游戏状态转换** — mod 不得使游戏停留在加载态
+| 机制 | 说明 |
+|---|---|
+| **帧回调延迟挂载** | OnLoad 后延迟 8 秒再挂接 `ProcessFrame`，避开游戏初始化早期 native 主循环未就绪的窗口 |
+| **启动期遍历降频** | 存档未加载时每 **600** 帧才做一次场景树反射遍历（原每 30 帧），存档加载后恢复 |
+| **日志节流** | `MelvorStartupFix.log` 只在状态变化时写一行（「已挂上帧回调 / 存档未加载 / 存档已加载」），不会随帧数无界增长 |
 
-完整调查过程见 `docs/fix-save-load-freeze/`（proposal / design / tasks / spec）。
+### 根因背景
+
+对照实验（`tools/live_freeze_test.py`，按截图紫色占比判定主菜单到达率）证明：清空全部附加组件后，5 次启动中仍有 2 次卡死——**卡死发生在游戏自身启动流程（云存档同步阶段），与附加组件无关**。本修复的价值在于：消除启动窗口期的主线程重活与无界日志写入，不放大任何启动延迟，并让加载状态可观测。
 
 ## 目录结构
 
 ```
-MelvorFixRepair/        修复程序源码（控制台、自包含单文件、内嵌三个 mod DLL）
-SteamLibraries.cs       Steam 库定位（注册表 + libraryfolders.vdf）
-loader/
-  AutoLoadSave/         自动载入存档 mod
-  ActiveActionQueue/    动作队列 mod + Tests
-  MelvorLoader/         Melvor Mod Loader（mods 宿主）+ Tests
-bank-sell/              批量售卖 mod + Tests
-docs/fix-save-load-freeze/  调查与修复说明（OpenSpec change）
-spec/mod-startup-safety.md  启动安全 spec
-tools/live_freeze_test.py   对照实验工具（紫色占比 >30% = 主菜单）
-release/                发行物：MelvorFixRepair.exe + zip
+MelvorStartupFix/
+  MelvorStartupFix.csproj   插件 DLL（自包含发布）
+  GodotEntry.cs             Godot .NET 插件入口
+  Fix.cs                    初始化转发 + 帧回调 + 节流逻辑
+  Installer/                安装程序（单文件 exe，内嵌插件完整运行时）
+release/MelvorStartupFix.exe   发行物（自包含单文件，约 150MB）
+tools/live_freeze_test.py      启动到达率对照实验工具
+```
+
+## 从源码构建
+
+```bash
+# 1. 发布插件（自包含运行时，输出到 publish-plugin/）
+dotnet publish MelvorStartupFix/MelvorStartupFix.csproj -c Release -o publish-plugin
+
+# 2. 发布安装程序（内嵌插件全部文件，输出到 publish-release/）
+dotnet publish MelvorStartupFix/Installer/Installer.csproj -c Release -o publish-release
 ```
 
 ## License

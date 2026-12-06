@@ -1,0 +1,5 @@
+publish-plugin/
+publish-release/
+**/bin/
+**/obj/
+release/*.exe
